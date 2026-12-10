@@ -1,0 +1,343 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+
+local Purple = Color3.fromRGB(165, 75, 255)
+local Dark = Color3.fromRGB(13, 10, 20)
+local Panel = Color3.fromRGB(29, 21, 42)
+local White = Color3.fromRGB(245, 240, 255)
+
+local old = CoreGui:FindFirstChild("MeowSUS")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MeowSUS"
+gui.ResetOnSpawn = false
+gui.Parent = CoreGui
+
+local function make(class, props, parent)
+    local obj = Instance.new(class)
+    for k,v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local loading = make("Frame", {
+    Size = UDim2.fromScale(1,1),
+    BackgroundColor3 = Dark,
+    BorderSizePixel = 0
+}, gui)
+
+local loadTitle = make("TextLabel", {
+    Size = UDim2.new(1,0,0,70),
+    Position = UDim2.new(0,0,0.35,0),
+    BackgroundTransparency = 1,
+    Text = "MeowSUS",
+    TextColor3 = Purple,
+    TextSize = 42,
+    Font = Enum.Font.GothamBlack
+}, loading)
+
+local loadText = make("TextLabel", {
+    Size = UDim2.new(1,0,0,30),
+    Position = UDim2.new(0,0,0.48,0),
+    BackgroundTransparency = 1,
+    Text = "LOADING...",
+    TextColor3 = White,
+    TextSize = 16,
+    Font = Enum.Font.GothamBold
+}, loading)
+
+local bar = make("Frame", {
+    Size = UDim2.new(0.65,0,0,8),
+    Position = UDim2.new(0.175,0,0.56,0),
+    BackgroundColor3 = Panel,
+    BorderSizePixel = 0
+}, loading)
+
+local fill = make("Frame", {
+    Size = UDim2.new(0,0,1,0),
+    BackgroundColor3 = Purple,
+    BorderSizePixel = 0
+}, bar)
+
+make("TextLabel", {
+    Size = UDim2.new(1,0,0,25),
+    Position = UDim2.new(0,0,0.63,0),
+    BackgroundTransparency = 1,
+    Text = "Made by meow (@7w7laos)",
+    TextColor3 = White,
+    TextSize = 12,
+    Font = Enum.Font.Gotham
+}, loading)
+
+TweenService:Create(fill, TweenInfo.new(5), {
+    Size = UDim2.new(1,0,1,0)
+}):Play()
+
+task.wait(5)
+loading:Destroy()
+
+local main = make("Frame", {
+    Size = UDim2.new(0,350,0,410),
+    Position = UDim2.new(0.5,-175,0.5,-205),
+    BackgroundColor3 = Dark,
+    BorderSizePixel = 0,
+    Active = true
+}, gui)
+
+make("UIStroke", {
+    Color = Purple,
+    Thickness = 2
+}, main)
+
+local top = make("Frame", {
+    Size = UDim2.new(1,0,0,48),
+    BackgroundColor3 = Panel,
+    BorderSizePixel = 0
+}, main)
+
+make("TextLabel", {
+    Size = UDim2.new(0.7,0,1,0),
+    Position = UDim2.new(0,12,0,0),
+    BackgroundTransparency = 1,
+    Text = "MeowSUS",
+    TextColor3 = Purple,
+    TextSize = 23,
+    Font = Enum.Font.GothamBlack,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, top)
+
+local close = make("TextButton", {
+    Size = UDim2.new(0,38,0,35),
+    Position = UDim2.new(1,-43,0,6),
+    BackgroundColor3 = Color3.fromRGB(90,35,130),
+    Text = "—",
+    TextColor3 = White,
+    TextSize = 20,
+    Font = Enum.Font.GothamBold
+}, top)
+
+local tabs = make("Frame", {
+    Size = UDim2.new(1,-16,0,38),
+    Position = UDim2.new(0,8,0,57),
+    BackgroundTransparency = 1
+}, main)
+
+local content = make("Frame", {
+    Size = UDim2.new(1,-20,1,-110),
+    Position = UDim2.new(0,10,0,102),
+    BackgroundTransparency = 1
+}, main)
+
+local pages = {}
+
+local function newPage(name)
+    local page = make("ScrollingFrame", {
+        Name = name,
+        Size = UDim2.fromScale(1,1),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 3,
+        ScrollBarImageColor3 = Purple,
+        CanvasSize = UDim2.new(0,0,0,0),
+        Visible = false
+    }, content)
+
+    local layout = make("UIListLayout", {
+        Padding = UDim.new(0,9),
+        SortOrder = Enum.SortOrder.LayoutOrder
+    }, page)
+
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        page.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y+10)
+    end)
+
+    pages[name] = page
+    return page
+end
+
+local home = newPage("Home")
+local cheats = newPage("Cheats")
+local more = newPage("More Games")
+
+local function showPage(name)
+    for n,p in pairs(pages) do
+        p.Visible = n == name
+    end
+end
+
+local function label(parent, text)
+    return make("TextLabel", {
+        Size = UDim2.new(1,-5,0,38),
+        BackgroundColor3 = Panel,
+        BorderSizePixel = 0,
+        Text = text,
+        TextColor3 = White,
+        TextSize = 14,
+        Font = Enum.Font.GothamBold
+    }, parent)
+end
+
+local function button(parent, text, callback)
+    local b = make("TextButton", {
+        Size = UDim2.new(1,-5,0,42),
+        BackgroundColor3 = Panel,
+        BorderSizePixel = 0,
+        Text = text,
+        TextColor3 = White,
+        TextSize = 14,
+        Font = Enum.Font.GothamBold
+    }, parent)
+
+    make("UIStroke", {
+        Color = Purple,
+        Thickness = 1
+    }, b)
+
+    b.MouseButton1Click:Connect(callback)
+    return b
+end
+
+local function toggle(parent, name)
+    local enabled = false
+    local b = button(parent, name .. " : OFF", function()
+        enabled = not enabled
+        b.Text = name .. (enabled and " : ON" or " : OFF")
+        b.BackgroundColor3 = enabled and Color3.fromRGB(75,35,110) or Panel
+    end)
+end
+
+local function updateHome()
+    for _,v in ipairs(home:GetChildren()) do
+        if v:IsA("TextLabel") then
+            v:Destroy()
+        end
+    end
+
+    label(home,"GAME: "..game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name)
+    label(home,"PLAYERS: "..#Players:GetPlayers())
+    label(home,"MAX PLAYERS: "..tostring(Players.MaxPlayers))
+    label(home,"USERNAME: "..LocalPlayer.Name)
+    label(home,"USER ID: "..LocalPlayer.UserId)
+    label(home,"PLACE ID: "..game.PlaceId)
+    label(home,"JOB ID: "..game.JobId)
+    label(home,"Made by meow (@7w7laos)")
+end
+
+updateHome()
+
+Players.PlayerAdded:Connect(function()
+    updateHome()
+end)
+
+Players.PlayerRemoving:Connect(function()
+    updateHome()
+end)
+
+toggle(cheats,"Speed")
+toggle(cheats,"Fly")
+toggle(cheats,"Kill All")
+toggle(cheats,"Glory All")
+
+label(more,"MORE GAMES")
+label(more,"Para más juegos únete a mi Discord")
+
+local discord = "https://discord.gg/m6paa3Ycc"
+
+button(more,"COPIAR LINK",function()
+    if setclipboard then
+        setclipboard(discord)
+    end
+end)
+
+button(more,"ABRIR DISCORD",function()
+    if request then
+        pcall(function()
+            request({
+                Url = discord,
+                Method = "GET"
+            })
+        end)
+    end
+end)
+
+local names = {"Home","Cheats","More Games"}
+
+for i,name in ipairs(names) do
+    local b = make("TextButton", {
+        Size = UDim2.new(1/3,-5,1,0),
+        Position = UDim2.new((i-1)/3,0,0,0),
+        BackgroundColor3 = Panel,
+        Text = name,
+        TextColor3 = White,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold
+    }, tabs)
+
+    b.MouseButton1Click:Connect(function()
+        showPage(name)
+    end)
+end
+
+showPage("Home")
+
+local open = make("TextButton", {
+    Size = UDim2.new(0,55,0,45),
+    Position = UDim2.new(0,15,0.5,0),
+    BackgroundColor3 = Panel,
+    Text = "M",
+    TextColor3 = Purple,
+    TextSize = 25,
+    Font = Enum.Font.GothamBlack,
+    Visible = false
+}, gui)
+
+close.MouseButton1Click:Connect(function()
+    main.Visible = false
+    open.Visible = true
+end)
+
+open.MouseButton1Click:Connect(function()
+    main.Visible = true
+    open.Visible = false
+end)
+
+local dragging = false
+local dragStart
+local startPos
+
+top.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)(Patrick.J)/10363:@Gmail
